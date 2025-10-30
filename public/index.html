@@ -1,0 +1,54 @@
+<!-- public/index.html
+Simpelt frontend med en knap der henter alle karakterer via fetch() fra /characters
+Viser dem i en liste.
+-->
+<!doctype html>
+<html lang="da">
+<head>
+    <meta charset="utf-8" />
+    <title>Jedi Data Archives - Characters</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        button { padding: .5rem 1rem; font-size: 1rem; }
+        ul { margin-top: 1rem; }
+        li { margin-bottom: .6rem; }
+        .role { font-weight: bold; }
+    </style>
+</head>
+<body>
+<h1>Jedi Data Archives — Characters</h1>
+<p>Tryk <strong>Hent characters</strong> for at lave en fetch til /characters (GET).</p>
+<button id="fetchBtn">Hent characters</button>
+<ul id="charactersList"></ul>
+
+<script>
+    document.getElementById('fetchBtn').addEventListener('click', async () => {
+        const list = document.getElementById('charactersList');
+        list.innerHTML = 'Henter...';
+        try {
+            const res = await fetch('/characters');
+            if (!res.ok) {
+                const err = await res.json();
+                list.innerHTML = '<li>Fejl: ' + (err.error || res.statusText) + '</li>';
+                return;
+            }
+            const characters = await res.json();
+            if (!Array.isArray(characters)) {
+                list.innerHTML = '<li>Uventet svar fra serveren</li>';
+                return;
+            }
+            list.innerHTML = '';
+            characters.forEach(c => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="role">[${c.role}]</span> ${c.name} — <em>${c.description || 'Ingen beskrivelse'}</em>
+            &nbsp; <a href="/characters/${c.id}/download">download</a>`;
+                list.appendChild(li);
+            });
+        } catch (e) {
+            list.innerHTML = '<li>Netværksfejl: ' + e.message + '</li>';
+        }
+    });
+</script>
+</body>
+</html>
